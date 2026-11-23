@@ -58,7 +58,7 @@ def json2df(columnS_forComparison, headers, pause, sectionOfJson, url):
     while True:
         # print('start:', start, '                    ', end='\r') # для отладки
         params = {'start': start} # 'limit': 100,
-        try: data_json = requests.get(url, headers=headers, params=params).json()
+        try: data_json = requests.get(url, headers=headers, params=params, verify=False).json()
         except Exception as excptn:
             print('Exception 1 в json2df') # для отладки
             print(f"{type(excptn).__name__}: {str(excptn).split('Stacktrace:')[0].strip()}") # для отладки
