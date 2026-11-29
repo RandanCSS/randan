@@ -50,7 +50,7 @@ def parser_messages_TG(folder_fileName):
 def parser_text_TG(cellContent):
     # text = ''
     if type(cellContent) == list:
-        text = ' '.join(pandas.json_normalize(cellContent)['text'].dropna().tolist())
+        text = ' '.join(pandas.json_normalize(cellContent)['text'].dropna().str.strip().tolist())
         # for element in cellContent:
         #     # print('element:', element)        
         #     if type(element) == str:
