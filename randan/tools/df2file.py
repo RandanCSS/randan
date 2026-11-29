@@ -138,25 +138,27 @@ f'''Пакет {module} НЕ удалось импортировать за {att
 
     if fileFormatChoice == 'json': df.to_json(folder + fileName, force_ascii=False, indent=4, orient='records')
 
-def df2fileShell(complicatedNamePart, df_in, fileFormatChoice, folder, method, momentCurrent):
+def df2fileShell(complicatedNamePart, df, fileFormatChoice, folder, method, momentCurrent):
+    if not complicatedNamePart: complicatedNamePart = ''
+    
     # Проверка всех столбцов на наличие в их ячейках JSON-формата
-    columnsToJSON = varPreprocessor.jsonChecker(df_in)
+    columnsToJSON = varPreprocessor.jsonChecker(df)
     # print('fileName:', f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal_{method}.{fileFormatChoice}") # для отладки        
     # print('complicatedNamePart:', complicatedNamePart) # для отладки        
     # print('folder:', folder) # для отладки
 
     if len(columnsToJSON) > 0:
-        print('В выгрузке метода', method, 'есть столбцы, содержащие внутри своих ячеек JSON-объекты; Excel не поддерживает JSON-формат;'
-              , 'чтобы формат JSON не потерялся, сохраняю эти столбцы в файл формата НЕ XLSX, а JSON. Остальные же столбцы сохраняю в файл формата XLSX')
+        print(f"В выгрузке{' метода ' + method if method else ''} есть столбцы, содержащие внутри своих ячеек JSON-объекты; Excel не поддерживает JSON-формат;",
+              'чтобы формат JSON не потерялся, сохраняю эти столбцы в файл формата НЕ XLSX, а JSON. Остальные же столбцы сохраняю в файл формата XLSX')
 
         columnsToJSON.append('id')
-        if 'from_id' in df_in.columns: columnsToJSON.append('from_id')
-        if 'owner_id' in df_in.columns: columnsToJSON.append('owner_id')
+        if 'from_id' in df.columns: columnsToJSON.append('from_id')
+        if 'owner_id' in df.columns: columnsToJSON.append('owner_id')
 
         # print('columnsToJSON:', columnsToJSON) # для отладки
-        df2file(df_in[columnsToJSON], f'{folder}_{method}_JSON_varS.json', folder)
+        df2file(df[columnsToJSON], f"{folder}{'_' + method if method else ''}_JSON_varS.json", folder)
         columnsToJSON.remove('id')
         if 'from_id' in columnsToJSON: columnsToJSON.remove('from_id')
         if 'owner_id' in columnsToJSON: columnsToJSON.remove('owner_id')
-        df2file(df_in.drop(columnsToJSON, axis=1), f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal_{method}_Other_varS.{fileFormatChoice}", folder)
-    else: df2file(df_in, f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal_{method}.{fileFormatChoice}", folder)
+        df2file(df.drop(columnsToJSON, axis=1), f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal{'_' + method if method else ''}_Other_varS.{fileFormatChoice}", folder)
+    else: df2file(df, f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal{'_' + method if method else ''}.{fileFormatChoice}", folder)
