@@ -18,7 +18,11 @@ attempt = 1
 
 while True:
     try:
-        from randan.tools import textPreprocessor, varPreprocessor
+        from randan.tools import coLabAdaptor, textPreprocessor, varPreprocessor # модули для
+            # (а) адаптации текущего скрипта к файловой системе CoLab
+            # (б) предобработки неформализованного текста
+            # (в) предобработки переменных номинального, порядкового, интервального и более высокого типа шкалы
+            
         import os, pandas, xlsxwriter
         break # выход из цикла while True
 
@@ -40,7 +44,7 @@ f'Пакет {module} НЕ прединсталлирован, но он тре�
 
         attempt += 1
 
-def df2file(df, *arg): # арки: fileName и folder
+def df2file(df, silentMode=False, *arg): # арки: fileName и folder
     slash = '\\' if os.name == 'nt' else '/' # выбор слэша в зависимости от ОС
 
 # ********** Выяснить поданные аргументы
@@ -74,8 +78,8 @@ def df2file(df, *arg): # арки: fileName и folder
         fileName = fileName.split(slash)[-1]
         print(f"Директория, в которую сохраняю файл '{fileName}':", os.getcwd() + slash + folder)
 
-    else:
-        folder = input('--- Впишите директорию, в которую сохранить файл (если имя файла уже содержит путь к нему, то не вписывайте ничего) и нажмите Enter:')
+    elif not silentMode folder = input('--- Впишите директорию, в которую сохранить файл (если имя файла уже содержит путь к нему, то не вписывайте ничего) и нажмите Enter:')
+    else: folder = coLabAdaptor.folderCoLab_folderIn_comparison()
 
     if folder and not folder.endswith(slash):
         folder += slash
@@ -83,7 +87,7 @@ def df2file(df, *arg): # арки: fileName и folder
 # ********** Выяснить расширение сохраняемого файла
     # print('Имя сохраняемого файла:', fileName)
     fileFormatChoice = fileName.split('.')[-1]
-    if (fileFormatChoice != 'xlsx') & (fileFormatChoice != 'csv') & (fileFormatChoice != 'json'):
+    if not silentMode and fileFormatChoice != 'xlsx' and fileFormatChoice != 'csv' and fileFormatChoice != 'json':
         while True:
             print('--- Если хотите сохранить датафрейм в файл Excel, нажмите Enter;'
                   , '\n--- если же хотите в файл формата CSV или JSON, впишите букву "c" или "j" соответственно и нажмите Enter')
@@ -92,14 +96,16 @@ def df2file(df, *arg): # арки: fileName и folder
             if len(fileFormatChoice) == 0:
                 fileFormatChoice = 'xlsx'
                 break
+
             elif fileFormatChoice == 'c':
                 fileFormatChoice = 'csv'
                 break
+
             elif fileFormatChoice == 'j':
                 fileFormatChoice = 'json'
                 break
-            else:
-                print('--- Вы ввели что-то не то; попробуйте, пожалуйста, ещё раз..')
+
+            else: print('--- Вы ввели что-то не то; попробуйте, пожалуйста, ещё раз..')
         fileName += '.' + fileFormatChoice
 
 # ********** В зависимости от расширения сохраняемого файла выполнить сохранение
@@ -156,7 +162,7 @@ def df2fileShell(complicatedNamePart, df, fileFormatChoice, folder, method, mome
         if 'owner_id' in df.columns: columnsToJSON.append('owner_id')
 
         # print('columnsToJSON:', columnsToJSON) # для отладки
-        df2file(df[columnsToJSON], f"{folder}{'_' + method if method else ''}_JSON_varS.json", folder)
+        df2file(df[columnsToJSON], f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal{'_' + method if method else ''}_JSON_varS.json", folder)
         columnsToJSON.remove('id')
         if 'from_id' in columnsToJSON: columnsToJSON.remove('from_id')
         if 'owner_id' in columnsToJSON: columnsToJSON.remove('owner_id')
