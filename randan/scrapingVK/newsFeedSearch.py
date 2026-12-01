@@ -109,11 +109,12 @@ def dfsProcessor(complicatedNamePart,
         scrapingTools.containerExport(temporal_exportPath + slash + 'yearsRange.txt', str(yearsRange))
 
         df2file.df2fileShell(complicatedNamePart=f'{complicatedNamePart}_Temporal',
-                             df_in=df,
+                             df=df,
                              fileFormatChoice=fileFormatChoice,
                              folder=temporal_exportPath,
                              method=method.split('.')[0] + method.split('.')[1][:1].upper() + method.split('.')[1][1:] if '.' in method else method, # чтобы избавиться от лишней точки в имени файла
-                             momentCurrent=momentCurrent)
+                             momentCurrent=momentCurrent,
+                             silentMode=silentMode)
 
         if not silentMode:
             with warnings.catch_warnings():
@@ -936,7 +937,8 @@ f'''  Дополнительных постов по Вашему запросу
                              fileFormatChoice=fileFormatChoice,
                              folder=folder,
                              method=method.split('.')[0] + method.split('.')[1][:1].upper() + method.split('.')[1][1:] if '.' in method else method, # чтобы избавиться от лишней точки в имени файла
-                             momentCurrent=momentCurrent)
+                             momentCurrent=momentCurrent,
+                             silentMode=silentMode)
 
         if not silentMode: 
             print('Скрипт исполнен. Модуль создан при финансовой поддержке Российского научного фонда по гранту 22-28-20473')
