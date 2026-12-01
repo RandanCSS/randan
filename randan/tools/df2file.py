@@ -23,7 +23,7 @@ while True:
             # (б) предобработки неформализованного текста
             # (в) предобработки переменных номинального, порядкового, интервального и более высокого типа шкалы
             
-        import os, pandas, xlsxwriter
+        import os, pandas, traceback, xlsxwriter
         break # выход из цикла while True
 
     except (ImportError, ModuleNotFoundError) as excptn_1:
@@ -54,12 +54,12 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
         fileName = ''
         folder = ''
 
-    if len(arg) == 1:
+    elif len(arg) == 1:
         # print('len(arg) == 1')
         fileName = arg[0]
         folder = ''
 
-    if len(arg) == 2:
+    elif len(arg) == 2:
         # print('len(arg) == 2')
         fileName = arg[0]
         folder = arg[1]
@@ -69,23 +69,26 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
     print('folder:', folder) # для отладки
 
     if not silentMode and not fileName: fileName = input('--- Впишите имя сохраняемого файла (с расширением) и нажмите Enter:')
-    elif silentMode and not fileName: print('--- Вы не подали имя сохраняемого файла (с расширением)')
-    
+    elif silentMode and not fileName:
+        print('--- Вы не подали имя сохраняемого файла (с расширением)')
+        return None
+
     if folder: print(f"Сохраняю файл '{fileName}' в директорию '{folder}'")
     elif slash in fileName: # если директория содерджится в fileName
         folder = slash.join(fileName.split(slash)[:-1])
+        if not folder.endswith(slash): folder += slash
+
         fileName = fileName.split(slash)[-1]
 
     elif not silentMode: folder = input('--- Впишите директорию, в которую сохранить файл (если имя файла уже содержит путь к нему, то не вписывайте ничего) и нажмите Enter:')
-    else:
-        folder = coLabAdaptor.folderCoLab_folderIn_comparison()
+    else: folder = coLabAdaptor.folderCoLab_folderIn_comparison()
 
     print(f"Директория, в которую сохраняю файл '{fileName}':", folder)
 
 # ********** Выяснить расширение сохраняемого файла
     # print('Имя сохраняемого файла:', fileName)
-    fileFormatChoice = fileName.rsplit('.', 1)
-    if fileFormatChoice and fileFormatChoice is not in ['csv', 'json', 'xlsx']:
+    fileFormatChoice = fileName.rsplit('.', 1)[-1]
+    if fileFormatChoice and (fileFormatChoice not in ['csv', 'json', 'xlsx']):
         print("--- Вы подали название сохраняемого файл c недопустимым расширением (допустимы: 'csv', 'json', 'xlsx')")
         return None
         
@@ -129,7 +132,6 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
         try:
             df.to_excel(folder + fileName, engine='xlsxwriter', index=False)
             # print(folder + fileName)
-            break # выход из цикла for attempt in range(3)
 
         except (Exception, KeyboardInterrupt) as excptn: # обработать прерывания по воле пользователя или ошибок
             print(f"{type(excptn).__name__}: {str(excptn).split('Stacktrace:')[0].strip()}") # для отладки
