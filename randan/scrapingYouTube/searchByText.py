@@ -256,7 +256,7 @@ f'''В скрипте используются следующие аргумен
 
         if len(channelS) > 0:
             df2file.df2fileShell(complicatedNamePart,
-                                 df_in=channelS,
+                                 df=channelS,
                                  fileFormatChoice=fileFormatChoice,
                                  folder=folder,
                                  method=method.split('.')[0] + method.split('.')[1].capitalize() if '.' in method else method, # чтобы избавиться от лишней точки в имени файла
@@ -326,7 +326,7 @@ def dfsProcessor(channelIdForSearch,
         df2file.df2fileShell(complicatedNamePart=complicatedNamePart if complicatedNamePart.endswith('_Temporal') else complicatedNamePart + '_Temporal',
                                  # если импортирован файл с данными из _Temporal , то не надо ещё раз добавлять этот постфикс
 
-                             df_in=df_final,
+                             df=df_final,
                              fileFormatChoice=fileFormatChoice,
                              folder=temporal_exportPath,
                              method=method.split('.')[0] + method.split('.')[1].capitalize() if '.' in method else method, # чтобы избавиться от лишней точки в имени файла  
@@ -577,7 +577,7 @@ f'''
 
         if len(playlistS) > 0:
             df2file.df2fileShell(complicatedNamePart,
-                                 df_in=playlistS,
+                                 df=playlistS,
                                  fileFormatChoice=fileFormatChoice,
                                  folder=folder,
                                  method='playlists',
@@ -1588,7 +1588,7 @@ f'''    Искомых объектов {countTarget}, а найденных с 
 
 # 2.1.3 Экспорт выгрузки метода search и опциональное завершение скрипта
                 df2file.df2fileShell(complicatedNamePart,
-                                     df_in=itemS,
+                                     df=itemS,
                                      fileFormatChoice=fileFormatChoice,
                                      folder=folder,
                                      method=method.split('.')[0] + method.split('.')[1].capitalize() if '.' in method else method, # чтобы избавиться от лишней точки в имени файла
@@ -1827,7 +1827,7 @@ f'''В скрипте используются следующие аргумен
                 videoS.loc[videoS['snippet.categoryId'] == row, 'categoryName'] = categoryNameS['snippet.title'][row]
 
             df2file.df2fileShell(complicatedNamePart,
-                                 df_in=videoS,
+                                 df=videoS,
                                  fileFormatChoice=fileFormatChoice,
                                  folder=folder,
                                  method=method.split('.')[0] + method.split('.')[1].capitalize() if '.' in method else method, # чтобы избавиться от лишней точки в имени файла
@@ -1899,7 +1899,7 @@ f'''В скрипте используются следующие аргумен
                 if columnS_toDrop: commentS = commentS.drop(columns=columnS_toDrop) # т.к. дублируются содержательно
                 commentS = prefixDropper(commentS)
                 df2file.df2fileShell(complicatedNamePart,
-                                     df_in=commentS,
+                                     df=commentS,
                                      fileFormatChoice=fileFormatChoice,
                                      folder=folder,
                                      method='commentS',
@@ -1932,7 +1932,7 @@ f'''В скрипте используются следующие аргумен
                     replieS.loc[:, 'Недостача_ответов'] = 0
                     replieS = prefixDropper(replieS)
                     df2file.df2fileShell(complicatedNamePart,
-                                         df_in=replieS,
+                                         df=replieS,
                                          fileFormatChoice=fileFormatChoice,
                                          folder=folder,
                                          method='replieS',
@@ -2038,7 +2038,7 @@ f'''
                                                       yearsRange=yearsRange)
 
                         df2file.df2fileShell(complicatedNamePart,
-                                             df_in=commentReplieS,
+                                             df=commentReplieS,
                                              fileFormatChoice=fileFormatChoice,
                                              folder=folder,
                                              method='commentReplieS',
