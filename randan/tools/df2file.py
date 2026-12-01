@@ -44,7 +44,8 @@ f'Пакет {module} НЕ прединсталлирован, но он тре�
 
         attempt += 1
 
-def df2file(df, *arg, silentMode=False): # арки: fileName и folder
+def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
+    df = df_in.copy()
     slash = '\\' if os.name == 'nt' else '/' # выбор слэша в зависимости от ОС
 
 # ********** Выяснить поданные аргументы
@@ -83,8 +84,12 @@ def df2file(df, *arg, silentMode=False): # арки: fileName и folder
 
 # ********** Выяснить расширение сохраняемого файла
     # print('Имя сохраняемого файла:', fileName)
-    fileFormatChoice = fileName.split('.')[-1]
-    if fileFormatChoice != 'xlsx' and fileFormatChoice != 'csv' and fileFormatChoice != 'json':
+    fileFormatChoice = fileName.rsplit('.', 1)
+    if fileFormatChoice and fileFormatChoice is not in ['csv', 'json', 'xlsx']:
+        print("--- Вы подали название сохраняемого файл c недопустимым расширением (допустимы: 'csv', 'json', 'xlsx')")
+        return None
+        
+    elif not fileFormatChoice:
         if not silentMode:
             while True:
                 print('--- Если хотите сохранить датафрейм в файл Excel, нажмите Enter;'
@@ -105,7 +110,11 @@ def df2file(df, *arg, silentMode=False): # арки: fileName и folder
                     break
 
                 else: print('--- Вы ввели что-то не то; попробуйте, пожалуйста, ещё раз..')
-        else: print('--- Вы не подали расширение сохраняемого файла (допустимы: 'xlsx' или 'csv', или 'json') -- аргумент fileFormatChoice')
+
+        else:
+            print("--- Вы не подали расширение в названии сохраняемого файла (допустимы: 'csv', 'json', 'xlsx')")
+            return None
+
         fileName += '.' + fileFormatChoice
 
 # ********** В зависимости от расширения сохраняемого файла выполнить сохранение
@@ -123,9 +132,8 @@ def df2file(df, *arg, silentMode=False): # арки: fileName и folder
             break # выход из цикла for attempt in range(3)
 
         except (Exception, KeyboardInterrupt) as excptn: # обработать прерывания по воле пользователя или ошибок
-            if not silentMode:
-                print(f"{type(excptn).__name__}: {str(excptn).split('Stacktrace:')[0].strip()}") # для отладки
-                print(traceback.format_exc().split('Stacktrace:')[0].strip()) # показ точной строчки кода с ошибкой
+            print(f"{type(excptn).__name__}: {str(excptn).split('Stacktrace:')[0].strip()}") # для отладки
+            print(traceback.format_exc().split('Stacktrace:')[0].strip()) # показ точной строчки кода с ошибкой
 
     if fileFormatChoice == 'csv':
         textColS = df.select_dtypes(include=['object', 'string']).columns
@@ -135,6 +143,7 @@ def df2file(df, *arg, silentMode=False): # арки: fileName и folder
         df.to_csv(folder + fileName, encoding='utf-8-sig', index=False)
 
     if fileFormatChoice == 'json': df.to_json(folder + fileName, force_ascii=False, indent=4, orient='records')
+    return None
 
 def df2fileShell(complicatedNamePart, df, fileFormatChoice, folder, method, momentCurrent, silentMode=False):
     if not complicatedNamePart: complicatedNamePart = ''
