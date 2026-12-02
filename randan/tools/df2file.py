@@ -65,8 +65,8 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
         folder = arg[1]
         if not folder.endswith(('\\', '/')): folder += slash
 
-    print('fileName:', fileName) # для отладки        
-    print('folder:', folder) # для отладки
+    # print('fileName:', fileName) # для отладки        
+    # print('folder:', folder) # для отладки
 
     if not silentMode and not fileName: fileName = input('--- Впишите имя сохраняемого файла (с расширением) и нажмите Enter:')
     elif silentMode and not fileName:
