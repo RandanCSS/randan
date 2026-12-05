@@ -818,7 +818,7 @@ videoPaidProductPlacement : str
     folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder)
     # print('folder:', folder) # для отладки
     folder_file = None
-    folder_in_folderCurrent = None
+    subfolder_in_folder = None
     folderWithTemporal = None
     goS = True
     goToPlayList = False
@@ -826,7 +826,7 @@ videoPaidProductPlacement : str
     itemS_additional = pandas.DataFrame() # на случай, если сигнал прерывания поступит до dfsProcessor
     keyOrder = 0
     method = 'search'
-    # name_in_folderCurrent = None
+    # subfolder_in_folder = None
     playlistVideoChannelS = pandas.DataFrame() # чтобы обращаться к контейнеру, даже если функция, создающая его, не исполнялась
     playlistS = pandas.DataFrame() # чтобы обращаться к контейнеру, даже если функция, создающая его, не исполнялась
     slash = '\\' if os.name == 'nt' else '/' # выбор слэша в зависимости от ОС
@@ -843,49 +843,54 @@ videoPaidProductPlacement : str
     yearMaxByUser = None # в случае отсутствия пользовательского временнОго диапазона
 
 # 2.0.1 Поиск следов прошлых запусков: ключей и данных; в случае их отсутствия -- получение настроек и (опционально) данных от пользователя
-    nameS_in_folderCurrent = os.listdir(folder)
-    # print('nameS_in_folderCurrent:', nameS_in_folderCurrent) # для отладки
-
-    api_keyS = scrapingTools.credentialsProcessor(access_token, 'YouTube', folder, 'https://www.youtube.com/watch?v=EXysYgWeapI&t=490s', nameS_in_folderCurrent)
+    api_keyS = scrapingTools.credentialsProcessor(access_token, 'YouTube', folder, 'https://www.youtube.com/watch?v=EXysYgWeapI&t=490s', os.listdir(folder))
 
 # 2.0.2 Скрипт может начаться с данных, сохранённых при прошлом исполнении скрипта, натолкнувшемся на ошибку
     # Поиск данных
     print('Проверяю наличие директории Temporal с данными и их мета-данными, гипотетически сохранёнными при прошлом запуске скрипта, натолкнувшемся на ошибку')
-    for name_in_folderCurrent in nameS_in_folderCurrent:
-        if name_in_folderCurrent.endswith('Temporal') and 'YouTube' in name_in_folderCurrent:
-            folder_in_folderCurrent = folder + name_in_folderCurrent # имя файла достраивается до абсолютного пути
-            if len(os.listdir(folder_in_folderCurrent)) < 9: print(
-f"В директории '{folder_in_folderCurrent}' есть директория, похожая на искомую Temporal , но в ней не 9-10 файлов => если это она, то либо повреждена, либо создалась при безрезультатном запуске; тогда Вам следует удалить её вручную") # допустимо 9 или 10 файлов
-            else:
-                countTargetTemporal = scrapingTools.containerImport(folder_in_folderCurrent + slash + 'countTarget.txt', int)
-                methodTemporal = scrapingTools.containerImport(folder_in_folderCurrent + slash + 'method.txt', str)
-                yearTemporal = scrapingTools.containerImport(folder_in_folderCurrent + slash + 'year.txt', int)
+    subfolderS_in_folder = os_wrapper.list_by_freshness( # список директорий и субдиректорий внутри folder , удовлетворяющих условиям и упорядоченных по "свежести"
+        folder,
+        filter_dirEntry=lambda e: (                                   # предикат по DirEntry
+            e.name.endswith('Temporal') and 'YouTube' in e.name and   # дешёвые строковые проверки
+            e.is_dir(follow_symlinks=False)                           # тип проверяем последним: это уже сискол (кешируется в DirEntry)
+        ))
 
-                contentTypeTemporal = scrapingTools.containerImport(folder_in_folderCurrent + slash + 'contentType.txt', str)
-                if contentTypeTemporal == '': contentTypeTemporal = None # для единообразия
+    for subfolder_in_folder in subfolderS_in_folder:
+        if len(os.listdir(subfolder_in_folder)) < 9: print(
+f"Директория '{subfolder_in_folder}' похожая на искомую Temporal , но в ней не 9-10 файлов => если это она, то либо повреждена, либо создалась при безрезультатном запуске; тогда Вам следует удалить её вручную") # допустимо 9 или 10 файлов
+            
+        else:
+            countTargetTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'countTarget.txt', int)
+            methodTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'method.txt', str)
+            yearTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'year.txt', int)
 
-                channelIdForSearchTemporal = scrapingTools.containerImport(folder_in_folderCurrent + slash + 'channelIdForSearch.txt', str)
-                if channelIdForSearchTemporal == '': channelIdForSearchTemporal = None # для единообразия
+            contentTypeTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'contentType.txt', str)
+            if contentTypeTemporal == '': contentTypeTemporal = None # для единообразия
 
-                try: qTemporal = scrapingTools.containerImport(folder_in_folderCurrent + slash + 'q.txt', str)
-                except Exception as excptn:
-                    print('Exception в searchByText') # для отладки
-                    print(f"{type(excptn).__name__}: {str(excptn).split('Stacktrace:')[0].strip()}") # для отладки
-                    print(traceback.format_exc().split('Stacktrace:')[0].strip()) # показ точной строчки кода с ошибкой
-                    qTemporal = scrapingTools.containerImport(folder_in_folderCurrent + slash + 'q.txt', str)
+            channelIdForSearchTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'channelIdForSearch.txt', str)
+            if channelIdForSearchTemporal == '': channelIdForSearchTemporal = None # для единообразия
 
-                if qTemporal == '': qTemporal = None # для единообразия
+            try: qTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'q.txt', str)
+            except Exception as excptn:
+                print('Exception в searchByText') # для отладки
+                print(f"{type(excptn).__name__}: {str(excptn).split('Stacktrace:')[0].strip()}") # для отладки
+                print(traceback.format_exc().split('Stacktrace:')[0].strip()) # показ точной строчки кода с ошибкой
+                qTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'q.txt', str)
 
-                stageTargetTemporal = scrapingTools.containerImport(folder_in_folderCurrent + slash + 'stageTarget.txt', int)
+            if qTemporal == '': qTemporal = None # для единообразия
 
-                yearsRangeTemporal = scrapingTools.containerImport(folder_in_folderCurrent + slash + 'yearsRange.txt', str)
-                if yearsRangeTemporal == '': yearsRangeTemporal = None # для единообразия
+            stageTargetTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'stageTarget.txt', int)
 
-                print(f"Нашёл директорию '{folder_in_folderCurrent}'. В этой директории следующие промежуточные результаты одного из прошлых запусков скрипта:",
-                      '\n- было выявлено целевое число записей (totalResults)', countTargetTemporal,
-                      '\n- скрипт остановился на методе', methodTemporal)
+            yearsRangeTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'yearsRange.txt', str)
+            if yearsRangeTemporal == '': yearsRangeTemporal = None # для единообразия
 
-                if yearTemporal: print('- и на годе (при сегментировани по годам)', yearTemporal)
+            print(f"Нашёл директорию '{subfolder_in_folder}'. В этой директории следующие промежуточные результаты одного из прошлых запусков скрипта:",
+                  '\n- было выявлено целевое число записей (totalResults)', countTargetTemporal,
+                  '\n- скрипт остановился на методе', methodTemporal)
+
+            if yearTemporal: print('- и на годе (при сегментировани по годам)', yearTemporal)
+
+            if not goC: # при успешном get_itemsTemporal goC = False
                 print(f"- пользователь определил тип контента как '{contentTypeTemporal}'" if contentTypeTemporal else '- пользователь НЕ определил тип контента')
                 if contentTypeTemporal == 'video':
                     print(f"- пользователь выбрал канал с id '{channelIdForSearchTemporal}' для выгрузки видео" if channelIdForSearchTemporal else '- пользователь НЕ выбрал конкретный канал для выгрузки видео')
@@ -894,18 +899,36 @@ f"В директории '{folder_in_folderCurrent}' есть директор�
                 print(f'- пользователь ограничил временнОй диапазон границами {yearsRangeTemporal}' if yearsRangeTemporal else '- пользователь НЕ ограничил временнОй диапазон')
 
                 print(
-'''--- Если хотите продолжить дополнять эти промежуточные результаты, нажмите Enter
---- Если эти промежуточные результаты уже не актуальны и хотите их удалить, введите 'R' и нажмите Enter
+f'''В дальнейшей работе могу опираться на эти промежуточные результаты. При этом случае ПРОТИВОРЕЧИЯ между найденными в директории '{subfolder_in_folder}' и поданными Вами при текущем запуске аргументами будут применены ПЕРВЫЕ.
+--- Если следует опираться на промежуточные результаты, нажмите Enter;  
+--- Если эти промежуточные результаты уже не актуальны и хотите, чтобы я удалил их, введите 'R' и нажмите Enter
 --- Если хотите найти другие промежуточные результаты, нажмите пробел и затем Enter''')
 
                 decision = input()
-                if decision.lower() == 'r':
-                    shutil.rmtree(folder_in_folderCurrent, ignore_errors=True)
-                    print(
-f"Директорию '{folder_in_folderCurrent}' удалил, продолжаю поиск ещё одной директории Temporal с данными и их мета-данными, гипотетически сохранёнными при прошлом запуске скрипта, натолкнувшемся на ошибку")
 
-                elif decision: print(
-f"Директорию '{folder_in_folderCurrent}' пропустил, продолжаю поиск ещё одной директории Temporal с данными и их мета-данными, гипотетически сохранёнными при прошлом запуске скрипта, натолкнувшемся на ошибку")
+                if decision.lower().strip() == 'r':
+                    shutil.rmtree(subfolder_in_folder, ignore_errors=True)
+                    goC = True # отмена сигнала выйти из for subfolder_in_folder in subfolderS_in_folder
+                    folderWithTemporal = None # отмена
+                    itemS = None # отмена
+                    yearTemporal = None # отмена
+
+                if not silentMode and decision.lower().strip() == 'r':
+                    shutil.rmtree(subfolder_in_folder, ignore_errors=True)
+                    goC = True # отмена сигнала выйти из for subfolder_in_folder in subfolderS_in_folder
+                    folderWithTemporal = None # отмена
+                    itemS = None # отмена
+                    yearTemporal = None # отмена
+
+                elif decision and decision.lower().strip() != 'r':
+                    print(
+f"Директорию '{subfolder_in_folder}' пропустил, продолжаю поиск ещё одной директории Temporal с данными и их мета-данными, гипотетически сохранёнными при прошлом запуске скрипта, натолкнувшемся на ошибку")
+
+                    goC = True # отмена сигнала выйти из for subfolder_in_folder in subfolderS_in_folder
+                    folderWithTemporal = None # отмена
+                    itemS = None # отмена
+                    yearTemporal = None # отмена
+
 
                 elif not decision: # Temporal-значения обретают статус постоянных и будут использоваться при исполнении скрипта
                     countTarget = countTargetTemporal
@@ -920,14 +943,15 @@ f"Директорию '{folder_in_folderCurrent}' пропустил, прод�
                         yearsRange = yearsRange.split('-')
                         yearMaxByUser, yearMinByUser, yearsRange = calendarWithinYear.yearsRangeParser(yearsRange)
 
-                    temporalNameS = os.listdir(folder_in_folderCurrent)
+                    temporalNameS = os.listdir(subfolder_in_folder)
                     folderWithTemporal, goC, itemS = scrapingTools.get_itemsTemporal(temporalNameS)
-                    if not goC: break # выход из for folder_in_folderCurrent in nameS_in_folderCurrent
 
-    if not folderWithTemporal: # если itemsTemporal, в т.ч. пустой, не существует и, следовательно, не существуют данные, сохранённые при прошлом запуске скрипта, натолкнувшемся на ошибку
-        print('Не найдены подходящие данные, гипотетически сохранённые при прошлом запуске скрипта')
+                if not goC: break # выход из for subfolder_in_folder in subfolderS_in_folder при успешном импорте itemS
 
-# 2.0.3 Если такие данные, сохранённые при прошлом запуске скрипта, не найдены, возможно, пользователь хочет подать свои данные для их дополнения
+    if not silentMode and not folderWithTemporal: # если itemsTemporal, в т.ч. пустой, не существует и, следовательно, не существуют данные, сохранённые при прошлом запуске скрипта, натолкнувшемся на ошибку
+        print('Не найдены (потому что их нет или они сознательно пропущены пользователем) подходящие данные, гипотетически сохранённые при прошлом запуске скрипта')
+
+        # Если такие данные, сохранённые при прошлом запуске скрипта, не найдены, возможно, пользователь хочет подать свои данные для их дополнения
         folder, folder_file, itemS = scrapingTools.call_for_user_items(f'в котором есть, как минимум, столбец id')
             # теперь определены объекты: folder и folder_file (оба None или пользовательские), itemS (пустой или с прошлого запуска, или пользовательский)
 
