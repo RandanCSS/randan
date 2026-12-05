@@ -298,7 +298,7 @@ f"Директория '{subfolder_in_folder}' похожая на искому�
             yearTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'year.txt', int)
             yearsRangeTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'yearsRange.txt', str)
             temporalNameS = os.listdir(subfolder_in_folder)
-            folderWithTemporal, goC, itemS = scrapingTools.get_itemsTemporal(temporalNameS)
+            folderWithTemporal, goC, itemS = scrapingTools.get_itemsTemporal(slash, subfolder_in_folder, temporalNameS) # goC -- сигнал выйти из for subfolder_in_folder in subfolderS_in_folder при успешном импорте itemS
 
             if not goC: # при успешном get_itemsTemporal goC = False
                 if not silentMode:
