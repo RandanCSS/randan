@@ -263,7 +263,7 @@ f"В директории '{subfolder_in_folder}' есть директория,
             offsetTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'offset.txt', int)
             with open(f'{subfolder_in_folder}{slash}params_extra.json', 'r', encoding='utf-8') as file: params_extraTemporal = json.load(file)
             temporalNameS = os.listdir(subfolder_in_folder)
-            folderWithTemporal, goC, itemS = scrapingTools.get_itemsTemporal(temporalNameS) # goC -- сигнал выйти из for subfolder_in_folder in subfolderS_in_folder при успешном импорте itemS
+            folderWithTemporal, goC, itemS = scrapingTools.get_itemsTemporal(slash, subfolder_in_folder, temporalNameS) # goC -- сигнал выйти из for subfolder_in_folder in subfolderS_in_folder при успешном импорте itemS
 
             if not goC: # при успешном get_itemsTemporal goC = False
                 if not silentMode:
