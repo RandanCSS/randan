@@ -18,7 +18,7 @@ attempt = 1
 
 while True:
     try:
-        from randan.tools import coLabAdaptor, files2df, textPreprocessor # модуи для
+        from randan.tools import coLabAdaptor, files2df, textPreprocessor # модули для
             # (а) адаптации текущего скрипта к файловой системе CoLab
             # (б) оформления в датафрейм таблиц из файлов формата CSV, Excel и JSON в рамках работы с данными из социальных медиа
             # (в) предобработки неформализованного текста
@@ -57,8 +57,7 @@ def argument_key_comparison(argument, key, params): # приоритет арг�
         return argument # используется key как аргумент (в т.ч. со значением None)
 
 def call_for_user_items(message_adjustable):
-    print(
-f'''
+    print(f'''
 Возможно, Вы располагаете файлом, {message_adjustable}, и который хотели бы дополнить? Или планируете первичный сбор контента?
 --- Если планируете первичный сбор, нажмите Enter
 --- Если располагаете файлом формата XLSX, укажите полный путь, включая название файла, и нажмите Enter.
@@ -79,9 +78,10 @@ f'''
                 else:
                     print('error из files2df:', error)
                     break
+
             else: break
+
         # display('itemS:', itemS)
-    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder)
     return folder, folder_file, itemS
 
 def containerExport(folder_file, container):
@@ -94,7 +94,7 @@ def containerImport(folder_file, containerType): # containerType: float, int, st
 
 # .. работы с ключами
 def credentialsProcessor(access_token, api_name, folder, instruction_url, nameS_in_folderCurrent, silentMode=False):
-    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder)
+    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
     if not access_token:
         if f'credentials{api_name}.txt' in nameS_in_folderCurrent:
             with open(folder + f'credentials{api_name}.txt', encoding='utf-8') as file: api_keyS = file.read().strip()
@@ -132,6 +132,7 @@ f'''--- НЕ нашёл файл credentials{api_name}.txt . Введите в �
 def get_itemsTemporal(slash, subfolder_in_folder, temporalNameS):
     itemS_json = None
     itemS_xlsx = None
+    subfolder_in_folder = coLabAdaptor.folderCoLab_folderIn_comparison(subfolder_in_folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
     for temporalName in temporalNameS:
         # print('temporalName:', temporalName) # для отладки
         if temporalName.endswith('.json') and 'VK' in temporalName:
