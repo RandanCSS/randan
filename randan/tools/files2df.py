@@ -19,7 +19,10 @@ attempt = 1
 while True:
     try:
         # from google_drive_downloader import GoogleDriveDownloader
-        from randan.tools import os_wrapper # модуль для упрощения работы с OS
+        from randan.tools import coLabAdaptor, os_wrapper # модули для
+            # (а) адаптации текущего скрипта к файловой системе CoLab
+            # (б) упрощения работы с OS
+
         import os, pandas, warnings
         break # выход из цикла while True
 
@@ -70,7 +73,7 @@ def getFileUptodateName(fileNameMask, fileS_toDrop, path):
 def getFreshestFleName(fileNameMask, fileS_toDrop, folder):
     # print('fileNameMask:', fileNameMask) # для отладки
 
-    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder)
+    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
     if os.path.exists(folder):
         # print(folder, 'существует') # для отладки
 
@@ -167,10 +170,11 @@ def files2df(*arg):
     # print('fileName', fileName) # для отладки
     # print('folder', folder) # для отладки
     if error == None:
-        if len(folder) == 0: # значит, из excel2df полный путь передан в fileName
+        folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело       
+        if not folder: # возможно, полный путь передан в fileName
             folder = slash.join(fileName.split(slash)[:-1]) + slash # из полного пути убрать имя файла
             fileName = fileName.split(slash)[-1] # из полного пути оставить только имя файла
-    
+
         fileNameS = os.listdir(folder)
         print(fileNameS)
         fileNameS.remove(fileName)
@@ -210,6 +214,7 @@ def files2df(*arg):
                         print('error:', error)
 
                 else: print('Файлы форматов', formatS, 'не найдены в директории\n')
+
         if not error:
             display(df.head())
             print('Число столбцов:', df.shape[1], ', число строк', df.shape[0], '\n')
