@@ -65,6 +65,7 @@ def folderCoLab_folderIn_comparison(folder=None): # если директори�
         if folderCoLab: folder = folderCoLab
         else: folder = os.getcwd()
 
-    elif folder and not folder.endswith(('\\', '/')): folder += slash
+    if folder and not folder.endswith(('\\', '/')): folder += slash
     # print('folder:', folder) # для отладки
+
     return folder
