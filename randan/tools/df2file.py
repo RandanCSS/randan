@@ -23,7 +23,6 @@ while True:
             # (б) предобработки неформализованного текста
             # (в) предобработки переменных номинального, порядкового, интервального и более высокого типа шкалы
 
-        from rich import print
         import os, pandas, traceback, xlsxwriter
         break # выход из цикла while True
 
@@ -73,17 +72,22 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
         print('--- Вы не подали имя сохраняемого файла (с расширением)')
         return None
 
-    if folder: print(f"Сохраняю файл '{fileName}' в директорию '{folder}'")
+    if folder: print(f'Сохраняю файл \033[1m{fileName}\033[0m в директорию \033[1m{folder}\033[0m')
     elif slash in fileName: # если директория содерджится в fileName
+        print('fileName:', fileName) # для отладки        
+
         folder = slash.join(fileName.split(slash)[:-1])
+        print('folder:', folder) # для отладки
+
         fileName = fileName.split(slash)[-1]
+        print('fileName:', fileName) # для отладки        
 
     elif not silentMode: folder = input('--- Впишите директорию, в которую сохранить файл (если имя файла уже содержит путь к нему, то не вписывайте ничего) и нажмите Enter:')
 
     folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
     # if folder and not folder.endswith(('\\', '/')): folder += slash
 
-    print(f'Сохраняю файл [bold]{fileName}[/bold] в директорию [bold]{folder}[/bold]')
+    print(f'Сохраняю файл \033[1m{fileName}\033[0m в директорию \033[1m{folder}\033[0m')
 
 # ********** Выяснить расширение сохраняемого файла
     # print('Имя сохраняемого файла:', fileName)
