@@ -74,13 +74,13 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
 
     if folder: print(f'Сохраняю файл \033[1m{fileName}\033[0m в директорию \033[1m{folder}\033[0m')
     elif slash in fileName: # если директория содерджится в fileName
-        print('fileName:', fileName) # для отладки        
+        # print('fileName:', fileName) # для отладки        
 
         folder = slash.join(fileName.split(slash)[:-1])
-        print('folder:', folder) # для отладки
+        # print('folder:', folder) # для отладки
 
         fileName = fileName.split(slash)[-1]
-        print('fileName:', fileName) # для отладки        
+        # print('fileName:', fileName) # для отладки        
 
     elif not silentMode: folder = input('--- Впишите директорию, в которую сохранить файл (если имя файла уже содержит путь к нему, то не вписывайте ничего) и нажмите Enter:')
 
@@ -157,7 +157,7 @@ def df2fileShell(complicatedNamePart, df, fileFormatChoice, folder, method, mome
     folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
     # print('complicatedNamePart:', complicatedNamePart) # для отладки        
     # print('fileName:', f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}{method}.{fileFormatChoice}") # для отладки        
-    print('folder:', folder) # для отладки
+    # print('folder:', folder) # для отладки
 
     if len(columnsToJSON) > 0:
         if not silentMode: print(f"В выгрузке{' метода ' + method if method else ''} есть столбцы, содержащие внутри своих ячеек JSON-объекты; Excel не поддерживает JSON-формат;",
