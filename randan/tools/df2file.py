@@ -78,9 +78,9 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
         fileName = fileName.split(slash)[-1]
 
     elif not silentMode: folder = input('--- Впишите директорию, в которую сохранить файл (если имя файла уже содержит путь к нему, то не вписывайте ничего) и нажмите Enter:')
-    else: folder = coLabAdaptor.folderCoLab_folderIn_comparison()
 
-    if folder and not folder.endswith(('\\', '/')): folder += slash
+    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
+    # if folder and not folder.endswith(('\\', '/')): folder += slash
 
     print(f"Директория, в которую сохраняю файл '{fileName}':", folder)
 
@@ -148,9 +148,8 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
 
 def df2fileShell(complicatedNamePart, df, fileFormatChoice, folder, method, momentCurrent, silentMode=False):
     if not complicatedNamePart: complicatedNamePart = ''
-    
-    # Проверка всех столбцов на наличие в их ячейках JSON-формата
-    columnsToJSON = varPreprocessor.jsonChecker(df)
+    columnsToJSON = varPreprocessor.jsonChecker(df) # проверка всех столбцов на наличие в их ячейках JSON-формата
+    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
     # print('fileName:', f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal_{method}.{fileFormatChoice}") # для отладки        
     # print('complicatedNamePart:', complicatedNamePart) # для отладки        
     # print('folder:', folder) # для отладки
@@ -164,9 +163,9 @@ def df2fileShell(complicatedNamePart, df, fileFormatChoice, folder, method, mome
         if 'owner_id' in df.columns: columnsToJSON.append('owner_id')
 
         # print('columnsToJSON:', columnsToJSON) # для отладки
-        df2file(df[columnsToJSON], f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal{'_' + method if method else ''}_JSON_varS.json", folder, silentMode=silentMode)
+        df2file(df[columnsToJSON], folder + f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal{'_' + method if method else ''}_JSON_varS.json", silentMode=silentMode)
         columnsToJSON.remove('id')
         if 'from_id' in columnsToJSON: columnsToJSON.remove('from_id')
         if 'owner_id' in columnsToJSON: columnsToJSON.remove('owner_id')
-        df2file(df.drop(columnsToJSON, axis=1), f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal{'_' + method if method else ''}_Other_varS.{fileFormatChoice}", folder, silentMode=silentMode)
-    else: df2file(df, f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal{'_' + method if method else ''}.{fileFormatChoice}", folder, silentMode=silentMode)
+        df2file(df.drop(columnsToJSON, axis=1), folder + f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal{'_' + method if method else ''}_Other_varS.{fileFormatChoice}", silentMode=silentMode)
+    else: df2file(df, folder + f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal{'_' + method if method else ''}.{fileFormatChoice}", silentMode=silentMode)
