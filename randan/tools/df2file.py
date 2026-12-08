@@ -63,7 +63,6 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
         # print('len(arg) == 2')
         fileName = arg[0]
         folder = arg[1]
-        if not folder.endswith(('\\', '/')): folder += slash
 
     # print('fileName:', fileName) # для отладки        
     # print('folder:', folder) # для отладки
@@ -76,12 +75,12 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
     if folder: print(f"Сохраняю файл '{fileName}' в директорию '{folder}'")
     elif slash in fileName: # если директория содерджится в fileName
         folder = slash.join(fileName.split(slash)[:-1])
-        if not folder.endswith(slash): folder += slash
-
         fileName = fileName.split(slash)[-1]
 
     elif not silentMode: folder = input('--- Впишите директорию, в которую сохранить файл (если имя файла уже содержит путь к нему, то не вписывайте ничего) и нажмите Enter:')
     else: folder = coLabAdaptor.folderCoLab_folderIn_comparison()
+
+    if folder and not folder.endswith(('\\', '/')): folder += slash
 
     print(f"Директория, в которую сохраняю файл '{fileName}':", folder)
 
