@@ -185,18 +185,24 @@ def files2df(*arg):
     
         formatS = ['XLSX', 'CSV', 'JSON']
         for frmt in formatS:
-            print('\n--- Если требуется найти ещё файл формата', frmt, 'для присоединения, то нажмите Enter'
-                  , '\n--- Если НЕ требуется, то введите любой символ и нажмите Enter')
+            print(
+'''--- Если требуется найти ещё файл формата', frmt, 'для присоединения, то нажмите Enter
+--- Если НЕ требуется, то нажмите пробел и затем Enter''')
+
             if len(input()) == 0:
                 fileNamesForImport = []
                 for fileName in fileNameS:
                     if ('.' + frmt.lower()) in fileName:
-                        print('--- Найден файл', fileName, '. Если он подходит, то нажмите Enter'
-                              , '\n--- Если искать дальше, то введите любой символ и нажмите Enter')
+                        print(
+'''--- Найден файл', fileName, '. Если он подходит, то нажмите Enter
+--- Если искать дальше, то нажмите пробел и затем Enter''')
+
                         if len(input()) == 0:
                             fileNamesForImport.append(fileName)
-                            print('--- Файл', fileName, 'учтён; если требуется найти ещё файл формата', frmt, ', то нажмите Enter'
-                                  , '\n--- Если НЕ требуется, то введите любой символ и нажмите Enter')
+                            print(
+'''--- Файл', fileName, 'учтён методом .merge('outer') ; если требуется найти ещё файл формата', frmt, ', то нажмите Enter
+--- Если НЕ требуется, то нажмите пробел и затем Enter''')
+
                             if len(input()) > 0:
                                 break
     
