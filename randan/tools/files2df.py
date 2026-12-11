@@ -88,7 +88,7 @@ def getFreshestFleName(fileNameMask, fileS_toDrop, folder):
                 fileS_in_folder = [file for file in fileS_in_folder if file not in fileS_toDrop]
             
             if fileS_in_folder:
-                print('Искомый файл найден') # для отладки
+                print(f'Искомый файл найден:  \033[1m{fileS_in_folder[0]} \033[0m') # для отладки
                 return fileS_in_folder[0]
 
         print('Искомый файл не найден') # для отладки
