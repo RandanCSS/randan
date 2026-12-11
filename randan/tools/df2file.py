@@ -73,7 +73,7 @@ def df2file(df_in, *arg, silentMode=False): # арки: fileName и folder
         return None
 
     if folder: print(f'Сохраняю файл \033[1m{fileName}\033[0m в директорию \033[1m{folder}\033[0m')
-    elif slash in fileName: # если директория содерджится в fileName
+    elif slash in fileName: # если директория содерджится в fileName; если так, то полный путь приоритетен перед folder
         # print('fileName:', fileName) # для отладки        
 
         folder = slash.join(fileName.split(slash)[:-1])
