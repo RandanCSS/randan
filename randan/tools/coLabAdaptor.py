@@ -59,13 +59,13 @@ def coLabAdaptor():
 
 @colorizer.gray_prints
 def folderCoLab_folderIn_comparison(folder=None): # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
-    slash = '\\' if os.name == 'nt' else '/' # выбор слэша в зависимости от ОС
     if not folder:
         folderCoLab = coLabAdaptor() # либо '/content/drive/MyDrive/Colab Notebooks' , либо None
         if folderCoLab: folder = folderCoLab
         else: folder = os.getcwd()
 
-    if folder and not folder.endswith(('\\', '/')): folder += slash
+    slash = '\\' if os.name == 'nt' else '/' # выбор слэша в зависимости от ОС
+    if folder and not folder.endswith(slash):folder += slash
     # print('folder:', folder) # для отладки
 
     return folder
