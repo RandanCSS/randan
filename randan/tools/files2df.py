@@ -62,6 +62,7 @@ def getFileUptodateName(fileNameMask, fileS_toDrop, path):
 
         # fileUptodate = pandas.read_excel('Замеры рейтингов' + slash + fileName)
         # # display('fileUptodate:', fileUptodate) # для отладки
+
     else:
         print(f"Путь '{path}' НЕ существует, поэтому исполнение скрипта приостанавливается")
         print('Сейчас появится надпись: "An exception has occurred, use %tb to see the full traceback.\nSystemExit" -- так и должно быть')
@@ -88,13 +89,12 @@ def getFreshestFleName(fileNameMask, fileS_toDrop, folder):
                 fileS_in_folder = [file for file in fileS_in_folder if file not in fileS_toDrop]
             
             if fileS_in_folder:
-                print(f'Искомый файл найден:  \033[1m{fileS_in_folder[0]} \033[0m') # для отладки
+                print(f'Искомый файл найден: \033[1m{fileS_in_folder[0]}\033[0m') # для отладки
                 return fileS_in_folder[0]
 
         print('Искомый файл не найден') # для отладки
 
-    else:
-        print(folder, 'не существует')
+    else: print(folder, 'не существует')
 
 def getFolder():
     folder = input('--- С какой директорией хотите работать? Укажите полный путь к ней, включая её саму:')
@@ -186,7 +186,7 @@ def files2df(*arg):
         formatS = ['XLSX', 'CSV', 'JSON']
         for frmt in formatS:
             print(
-'''--- Если требуется найти ещё файл формата', frmt, 'для присоединения, то нажмите Enter
+f'''--- Если требуется найти ещё файл формата \033[1m{frmt}\033[0m для присоединения, то нажмите Enter
 --- Если НЕ требуется, то нажмите пробел и затем Enter''')
 
             if len(input()) == 0:
@@ -194,13 +194,13 @@ def files2df(*arg):
                 for fileName in fileNameS:
                     if ('.' + frmt.lower()) in fileName:
                         print(
-'''--- Найден файл', fileName, '. Если он подходит, то нажмите Enter
+f'''--- Найден файл \033[1m{fileName}\033[0m . Если он подходит, то нажмите Enter
 --- Если искать дальше, то нажмите пробел и затем Enter''')
 
                         if len(input()) == 0:
                             fileNamesForImport.append(fileName)
                             print(
-'''--- Файл', fileName, 'учтён методом .merge('outer') ; если требуется найти ещё файл формата', frmt, ', то нажмите Enter
+f'''--- Файл \033[1m{fileName}\033[0m учтён методом .merge('outer') ; если требуется найти ещё файл формата \033[1m{frmt}\033[0m , то нажмите Enter
 --- Если НЕ требуется, то нажмите пробел и затем Enter''')
 
                             if len(input()) > 0:
@@ -223,13 +223,16 @@ def files2df(*arg):
                         error = str(errorDescription[1])
                         print('error:', error)
 
-                else: print('Файлы форматов', formatS, 'не найдены в директории\n')
+                else: print(f'Файлы форматов \033[1m{formatS}\033[0m не найдены в директории\n')
 
         if not error:
             display(df.head())
             print('Число столбцов:', df.shape[1], ', число строк', df.shape[0], '\n')
 
-        else: df = None
+        else:
+            df = None
+            break
+
     return df, error, folder
 
 # def googleDriver2local(file_id, dest_path):
