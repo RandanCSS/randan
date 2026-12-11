@@ -178,7 +178,8 @@ def files2df(*arg):
             fileName = fileName.split(slash)[-1] # из полного пути оставить только имя файла
 
         fileNameS = os.listdir(folder)
-        print(fileNameS)
+        print('fileNameS:', fileNameS)
+        print('fileName:', fileName)
         fileNameS.remove(fileName)
     
         formatS = ['XLSX', 'CSV', 'JSON']
