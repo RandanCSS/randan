@@ -74,7 +74,7 @@ def getFreshestFleName(fileNameMask, fileS_toDrop, folder):
     # print('fileNameMask:', fileNameMask) # для отладки
 
     folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
-    print('folder:', folder) # для отладки
+    # print('folder:', folder) # для отладки
 
     if os.path.exists(folder):
         # print(folder, 'существует') # для отладки
@@ -88,7 +88,7 @@ def getFreshestFleName(fileNameMask, fileS_toDrop, folder):
                 fileS_in_folder = [file for file in fileS_in_folder if file not in fileS_toDrop]
             
             if fileS_in_folder:
-                # print('Искомый файл найден') # для отладки
+                print('Искомый файл найден') # для отладки
                 return fileS_in_folder[0]
 
         print('Искомый файл не найден') # для отладки
