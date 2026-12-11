@@ -19,11 +19,12 @@ attempt = 1
 while True:
     try:
         # from google_drive_downloader import GoogleDriveDownloader
+        from IPython.display import display
         from randan.tools import coLabAdaptor, os_wrapper # модули для
             # (а) адаптации текущего скрипта к файловой системе CoLab
             # (б) упрощения работы с OS
 
-        import os, pandas, warnings
+        import os, pandas, traceback, warnings
         break # выход из цикла while True
 
     except (ImportError, ModuleNotFoundError) as excptn_1:
@@ -45,6 +46,104 @@ f'Пакет {module} НЕ прединсталлирован, но он тре�
         attempt += 1
 
 # Функции..
+def excel2df(*arg):
+    # print(*arg)
+    fileName, folder, slash = getFolderFile(*arg)
+    folderFile = folder + fileName
+    # print(folderFile)
+    error = None
+    try:
+        df = pandas.read_excel(folderFile, index_col=0)
+        print(f'Файл "{folderFile}" импортирован')
+    except:
+        errorDescription = sys.exc_info()
+        error = str(errorDescription[1]).replace("No module named '", '').replace("'", '').replace('_', '')
+        print('error:', error)
+
+    if error == None:
+        display(df.head())
+        print('Число столбцов:', df.shape[1], ', число строк', df.shape[0], '\n')
+    else:
+        df = None
+    return df, error, fileName, folder, slash
+
+def files2df(*arg):
+    """
+    Функция для оформления в датафрейм таблицы из файла формата Excel и присоединения к ней связанных ключом (id) таблиц из файлов форматов CSV, Excel и JSON, расположенных в той же директории
+
+    Parameters
+    ----------
+
+    """
+    # print(*arg)
+    print('Эта функция предназначена для оформления в датафрейм таблицы из файла формата Excel'
+          , 'и присоединения к ней связанных ключом (id) таблиц из файлов форматов CSV, Excel и JSON,'
+          , 'расположенных в той же директории')
+    df, error, fileName, folder, slash = excel2df(*arg)
+    # print('fileName', fileName) # для отладки
+    # print('folder', folder) # для отладки
+
+    if not error:
+        if slash in fileName: # если директория содерджится в fileName; если так, то полный путь приоритетен перед folder
+            folder = slash.join(fileName.split(slash)[:-1]) + slash # из полного пути убрать имя файла
+            fileName = fileName.split(slash)[-1] # из полного пути оставить только имя файла
+            folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело       
+
+        fileNameS = os.listdir(folder)
+        print('fileNameS:', fileNameS)
+        # print('fileName:', fileName) # для отладки
+        if fileName in fileNameS: fileNameS.remove(fileName)
+    
+        formatS = ['XLSX', 'CSV', 'JSON']
+        for frmt in formatS:
+            print(
+f'''--- Если требуется найти ещё файл формата \033[1m{frmt}\033[0m для присоединения, то нажмите Enter
+--- Если НЕ требуется, то нажмите пробел и затем Enter''')
+
+            if len(input()) == 0:
+                fileNamesForImport = []
+                for fileName in fileNameS:
+                    if ('.' + frmt.lower()) in fileName:
+                        print(
+f'''--- Найден файл \033[1m{fileName}\033[0m . Если он подходит, то нажмите Enter
+--- Если искать дальше, то нажмите пробел и затем Enter''')
+
+                        if len(input()) == 0:
+                            fileNamesForImport.append(fileName)
+                            print(
+f'''--- Файл \033[1m{fileName}\033[0m учтён методом .merge('outer') ; если требуется найти ещё файл формата \033[1m{frmt}\033[0m , то нажмите Enter
+--- Если НЕ требуется, то нажмите пробел и затем Enter''')
+
+                            if len(input()) > 0:
+                                break
+    
+                if len(fileNamesForImport) > 0:
+                    # print('fileNamesForImport', fileNamesForImport) # для отладки
+                    # print('folder', folder) # для отладки
+                    # print('fileName', fileName) # для отладки
+
+                    # error = None
+                    try:
+                        for fileName in fileNamesForImport:
+                            if 'xlsx' in fileName: df = df.merge(pandas.read_excel(f'{folder}{fileName}', index_col=0), on='id', how='outer')
+                            if 'csv' in fileName: df = df.merge(pandas.read_csv(f'{folder}{fileName}'), on='id', how='outer')
+                            if 'json' in fileName: df = df.merge(pandas.read_json(f'{folder}{fileName}'), on='id', how='outer')
+                            # if 'json' in fileName: df = pandas.concat([df, pandas.read_json(f'{folder}{fileName}')], axis=1)
+
+                    except Exception as excptn:
+                        error = f"{type(excptn).__name__}: {str(excptn).split('Stacktrace:')[0].strip()}"
+                        print(error)
+                        print(traceback.format_exc().split('Stacktrace:')[0].strip())
+
+                else: print(f'Файлы форматов \033[1m{formatS}\033[0m не найдены в директории\n')
+
+        if not error:
+            display(df.head())
+            print('Число столбцов:', df.shape[1], ', число строк', df.shape[0], '\n')
+
+        else: df = None
+    return df, error, folder
+
 # .. импорта наиболее свежего файла (в т.ч. словаря эмитентов, в т.ч. с рейтингами)
 def getFileUptodateName(fileNameMask, fileS_toDrop, path):
     # print("Работаю с fileNameMask:", fileNameMask) # для отладки
@@ -134,106 +233,6 @@ def getFolderFile(*arg): # арки: fileName и folder
         folder += slash
         # print(folder)
     return fileName, folder, slash
-
-def excel2df(*arg):
-    # print(*arg)
-    fileName, folder, slash = getFolderFile(*arg)
-    folderFile = folder + fileName
-    # print(folderFile)
-    error = None
-    try:
-        df = pandas.read_excel(folderFile, index_col=0)
-        print(f'Файл "{folderFile}" импортирован')
-    except:
-        errorDescription = sys.exc_info()
-        error = str(errorDescription[1]).replace("No module named '", '').replace("'", '').replace('_', '')
-        print('error:', error)
-
-    if error == None:
-        display(df.head())
-        print('Число столбцов:', df.shape[1], ', число строк', df.shape[0], '\n')
-    else:
-        df = None
-    return df, error, fileName, folder, slash
-
-def files2df(*arg):
-    """
-    Функция для оформления в датафрейм таблицы из файла формата Excel и присоединения к ней связанных ключом (id) таблиц из файлов форматов CSV, Excel и JSON, расположенных в той же директории
-
-    Parameters
-    ----------
-
-    """
-    # print(*arg)
-    print('Эта функция предназначена для оформления в датафрейм таблицы из файла формата Excel'
-          , 'и присоединения к ней связанных ключом (id) таблиц из файлов форматов CSV, Excel и JSON,'
-          , 'расположенных в той же директории')
-    df, error, fileName, folder, slash = excel2df(*arg)
-    # print('fileName', fileName) # для отладки
-    # print('folder', folder) # для отладки
-
-    if error == None:
-        if slash in fileName: # если директория содерджится в fileName; если так, то полный путь приоритетен перед folder
-            folder = slash.join(fileName.split(slash)[:-1]) + slash # из полного пути убрать имя файла
-            fileName = fileName.split(slash)[-1] # из полного пути оставить только имя файла
-            folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело       
-
-        fileNameS = os.listdir(folder)
-        print('fileNameS:', fileNameS)
-        print('fileName:', fileName)
-        fileNameS.remove(fileName)
-    
-        formatS = ['XLSX', 'CSV', 'JSON']
-        for frmt in formatS:
-            print(
-f'''--- Если требуется найти ещё файл формата \033[1m{frmt}\033[0m для присоединения, то нажмите Enter
---- Если НЕ требуется, то нажмите пробел и затем Enter''')
-
-            if len(input()) == 0:
-                fileNamesForImport = []
-                for fileName in fileNameS:
-                    if ('.' + frmt.lower()) in fileName:
-                        print(
-f'''--- Найден файл \033[1m{fileName}\033[0m . Если он подходит, то нажмите Enter
---- Если искать дальше, то нажмите пробел и затем Enter''')
-
-                        if len(input()) == 0:
-                            fileNamesForImport.append(fileName)
-                            print(
-f'''--- Файл \033[1m{fileName}\033[0m учтён методом .merge('outer') ; если требуется найти ещё файл формата \033[1m{frmt}\033[0m , то нажмите Enter
---- Если НЕ требуется, то нажмите пробел и затем Enter''')
-
-                            if len(input()) > 0:
-                                break
-    
-                if len(fileNamesForImport) > 0:
-                    # print('fileNamesForImport', fileNamesForImport) # для отладки
-                    # print('folder', folder) # для отладки
-                    # print('fileName', fileName) # для отладки
-                    error = None
-                    try:
-                        for fileName in fileNamesForImport:
-                            if 'xlsx' in fileName: df = df.merge(pandas.read_excel(f'{folder}{fileName}', index_col=0), on='id', how='outer')
-                            if 'csv' in fileName: df = df.merge(pandas.read_csv(f'{folder}{fileName}'), on='id', how='outer')
-                            if 'json' in fileName: df = df.merge(pandas.read_json(f'{folder}{fileName}'), on='id', how='outer')
-                            # if 'json' in fileName: df = pandas.concat([df, pandas.read_json(f'{folder}{fileName}')], axis=1)
-
-                    except:
-                        errorDescription = sys.exc_info()
-                        error = str(errorDescription[1])
-                        print('error:', error)
-
-                else: print(f'Файлы форматов \033[1m{formatS}\033[0m не найдены в директории\n')
-
-        if not error:
-            display(df.head())
-            print('Число столбцов:', df.shape[1], ', число строк', df.shape[0], '\n')
-
-        else:
-            df = None
-            break
-
-    return df, error, folder
 
 # def googleDriver2local(file_id, dest_path):
 #     GoogleDriveDownloader.download_file_from_google_drive(file_id=file_id, dest_path=dest_path)
