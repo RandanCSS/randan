@@ -170,7 +170,7 @@ def getFileUptodateName(fileNameMask, fileS_toDrop, path):
         sys.exit()
 
 # .. импорта наиболее свежего файла (в т.ч. словаря эмитентов, в т.ч. с рейтингами)
-def getFreshestFleName(fileNameMask, fileS_toDrop, folder):
+def getFreshestFleName(fileNameMask, fileS_toDrop=None, folder=None):
     # print('fileNameMask:', fileNameMask) # для отладки
 
     folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
