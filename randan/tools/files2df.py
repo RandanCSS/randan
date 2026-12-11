@@ -171,11 +171,12 @@ def files2df(*arg):
     df, error, fileName, folder, slash = excel2df(*arg)
     # print('fileName', fileName) # для отладки
     # print('folder', folder) # для отладки
+
     if error == None:
-        folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело       
-        if not folder: # возможно, полный путь передан в fileName
+        if slash in fileName: # если директория содерджится в fileName; если так, то полный путь приоритетен перед folder
             folder = slash.join(fileName.split(slash)[:-1]) + slash # из полного пути убрать имя файла
             fileName = fileName.split(slash)[-1] # из полного пути оставить только имя файла
+            folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder) # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело       
 
         fileNameS = os.listdir(folder)
         print('fileNameS:', fileNameS)
