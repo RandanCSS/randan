@@ -3,7 +3,7 @@
 
 '''
 (EN) A module for creating a matrix `documents-tokens` from a corpus of documents using the methods of the CountVectorizer and TfidfVectorizer classes
-(RU) Модуль для создания матрицы "документы-токенц" из корпуса документов посредством методов классов CountVectorizer и TfidfVectorizer
+(RU) Модуль для создания матрицы "документы-токены" из корпуса документов посредством методов классов CountVectorizer и TfidfVectorizer
 '''
 
 # Активировать требуемые для работы скрипта модули и пакеты + пререквизиты
