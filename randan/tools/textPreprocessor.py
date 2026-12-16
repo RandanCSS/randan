@@ -19,6 +19,7 @@ attempt = 1
 while True:
     try:
         from autocorrect import Speller
+        from tqdm import tqdm
         import itertools, numpy, os, pandas, pymystem3, re, stop_words, time, warnings
         break # выход из цикла while True
 
@@ -39,6 +40,8 @@ f'Пакет {module} НЕ прединсталлирован, но он тре�
             raise
 
         attempt += 1
+
+tqdm.pandas()
 
 # 1. Функции..
 def autoCorrectorText(fast, language, text, tokensCorrectedQuantityMax, userWordS):
