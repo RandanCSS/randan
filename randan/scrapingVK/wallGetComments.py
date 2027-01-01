@@ -68,12 +68,10 @@ def dfsProcessor(complicatedNamePart,
 
     df = pandas.concat([df_in, df_additional]) # порядок аргументов гарантирует, что в дальнейшем при keep='last' выживают именно новые записи
 
-    columnsForCheck = []
-    for column in df.columns: # для выдач, НЕ содержащих столбец id, проверка дублирующихся  строк возможна по столбцам, содержащим в имени id
-        if column == 'id' or column.endswith('_id') or column.startswith('id_'): columnsForCheck.append(column)
-    # print('Столбцы, по которым проверяю дублирующиеся записи:', columnsForCheck) # для отладки
+    columnsWithId = scrapingTools.get_columnsWithId(df) # для выдач, содержащих столбец id, проверка дублирующихся строк по таким столбцам
+    # print('Столбцы, по которым проверяю дублирующиеся записи:', columnsWithId) # для отладки
 
-    if columnsForCheck: df = df.drop_duplicates(columnsForCheck, keep='last').reset_index(drop=True)
+    if columnsWithId: df = df.drop_duplicates(columnsWithId, keep='last').reset_index(drop=True)
         # при дублировании записей из itemS из Temporal и от пользователя и новых записей, оставить новые
 
 # Сохранение следа исполнения скрипта, прерванного пользователем или натолкнувшегося на ошибку
