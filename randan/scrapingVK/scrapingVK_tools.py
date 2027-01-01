@@ -19,9 +19,10 @@ attempt = 1
 while True:
     try:
         from datetime import datetime, timezone
-        from randan.tools import colorizer, varPreprocessor # модули для
+        from randan.tools import colorizer, scrapingTools, varPreprocessor # модули для
             # (а) раскрашивания вывода на экран
-            # (б) предобработки переменных номинального, порядкового, интервального и более высокого типа шкалы
+            # (б) упрощения скрапинга
+            # (в) предобработки переменных номинального, порядкового, интервального и более высокого типа шкалы
 
         import numpy, pandas, traceback
         break # выход из цикла while True
@@ -51,16 +52,16 @@ def dfColumnsProcessor(df_in, fields, response):
     df['date'] = pandas.to_datetime(df['date'], unit='s', utc=True).dt.strftime('%Y.%m.%d')
 
     if 'inner_type' in df.columns: # скажем, у комментариев к постам нет своего URL и в их датафрейме нет inner_type
-        df['URL'] = df['from_id'].astype(str)
+        columnsWithId = scrapingTools.get_columnsWithId(df)
+        if 'from_id' in columnsWithId and 'post_id' in columnsWithId and 'owner_id' in columnsWithId:
+            df['URL'] = df['from_id'].astype(str)
 
-        mask = df['URL'].str.contains('-', na=False)
-        df.loc[~mask, 'URL'] = 'id' + df.loc[~mask, 'URL']
-        df.loc[mask, 'URL'] = df.loc[mask, 'URL'].str.replace('-', 'public')
-        # df.loc[df[df['URL'].str.contains('-') == False].index, 'URL'] = 'id' + df.loc[df[df['URL'].str.contains('-') == False].index, 'URL']
-        # df.loc[df[df['URL'].str.contains('-')].index, 'URL'] = df.loc[df[df['URL'].str.contains('-')].index, 'URL'].str.replace('-', 'public')
+            mask = df['URL'].str.contains('-', na=False)
+            df.loc[~mask, 'URL'] = 'id' + df.loc[~mask, 'URL']
+            df.loc[mask, 'URL'] = df.loc[mask, 'URL'].str.replace('-', 'public')
 
-        df['URL'] =\
-            'https://vk.com' + '/' + df['URL'] + '?w=' + df['inner_type'].str.split('_').str[0] + df['owner_id'].astype(str) + '_' + df['id'].astype(str)
+            df['URL'] =\
+                'https://vk.com' + '/' + df['URL'] + '?w=' + df['inner_type'].str.split('_').str[0] + df['owner_id'].astype(str) + '_' + df['id'].astype(str)
 
     if fields is not None:
         for fieldS_column in ['groups', 'profiles']:
