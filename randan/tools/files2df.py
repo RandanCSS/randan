@@ -20,9 +20,10 @@ while True:
     try:
         # from google_drive_downloader import GoogleDriveDownloader
         from IPython.display import display
-        from randan.tools import coLabAdaptor, os_wrapper # модули для
+        from randan.tools import coLabAdaptor, os_wrapper, scrapingTools # модули для
             # (а) адаптации текущего скрипта к файловой системе CoLab
             # (б) упрощения работы с OS
+            # (в) упрощения скрапинга
 
         import os, pandas, traceback, warnings
         break # выход из цикла while True
