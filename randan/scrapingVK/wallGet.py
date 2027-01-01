@@ -75,7 +75,7 @@ def dfsProcessor(complicatedNamePart,
 
 # Сохранение следа исполнения скрипта, прерванного пользователем или натолкнувшегося на ошибку
     if not goS:
-        folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder)
+        folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder, silentMode)
         slash = '\\' if os.name == 'nt' else '/' # выбор слэша в зависимости от ОС
         temporal_exportPath = folder + f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal" # folderCoLab_folderIn_comparison гарантирует завершающий слэш
         if not silentMode: print(f"Поскольку исполнение скрипта натолкнулось на ошибку или принудительно прервано, сохраняю выгруженный контент и текущий этап поиска в директорию '{temporal_exportPath}'")
@@ -219,7 +219,7 @@ def wallGet(access_token=None,
 # 2.0.0 Некоторые базовые настройки запроса к API ВК
     fileFormatChoice = 'xlsx' # базовый формат сохраняемых файлов; формат json добавляется опционально через наличие columnsToJSON
     folder_file = None
-    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder)
+    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder, silentMode)
     subfolder_in_folder = None
     folderWithTemporal = None
     goS = True
