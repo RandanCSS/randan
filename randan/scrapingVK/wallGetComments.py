@@ -579,3 +579,6 @@ for cellContent in Исходный_датафрейм[column].dropna():
                              silentMode=silentMode)
 
         if returnDfs or silentMode: return itemS
+# Задачи
+# 1. Добавить режим без сохранения
+# 2. Добавить скрапинг тредов
