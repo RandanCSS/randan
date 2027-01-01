@@ -72,12 +72,10 @@ def dfsProcessor(complicatedNamePart,
 
     df = pandas.concat([df_in, df_additional]) # порядок аргументов гарантирует, что в дальнейшем при keep='last' выживают именно новые записи
 
-    columnsForCheck = []
-    for column in df.columns: # для выдач, НЕ содержащих столбец id, проверка дублирующихся  строк возможна по столбцам, содержащим в имени id
-        if column == 'id' or column.endswith('_id') or column.startswith('id_'): columnsForCheck.append(column)
-    # print('Столбцы, по которым проверяю дублирующиеся записи:', columnsForCheck) # для отладки
+    columnsWithId = scrapingTools.get_columnsWithId(df) # для выдач, содержащих столбец id, проверка дублирующихся строк по таким столбцам
+    # print('Столбцы, по которым проверяю дублирующиеся записи:', columnsWithId) # для отладки
 
-    if columnsForCheck: df = df.drop_duplicates(columnsForCheck, keep='last').reset_index(drop=True)
+    if columnsWithId: df = df.drop_duplicates(columnsWithId, keep='last').reset_index(drop=True)
         # при дублировании записей из itemS из Temporal и от пользователя и новых записей, оставить новые
 
 # Сохранение следа исполнения скрипта, прерванного пользователем или натолкнувшегося на ошибку
@@ -1035,7 +1033,7 @@ for cellContent in Исходный_датафрейм[column].dropna():
 # Если goS стало False, то либо dfsProcessor делает sys.exit() (не silentMode), либо срабатывает return itemS (silentMode) — до следующей итерации цикла управление не доходит. break — мёртвый код (защита «на всякий случай», но фактически не работает).
 
 # B6. Проверка len(itemS) == countTarget ненадёжна
-# countTarget — это response['total_count'] из stage 0, а len(itemS) — число уникальных записей после дедупликации. Совпадут они редко: VK может отдавать total_count приблизительно, плюс дедупликация по columnsForCheck может схлопывать записи. В результате stage 1 (сегментирование по годам) будет запускаться даже когда всё уже собрано. Не баг, но лишняя работа; стоит использовать >= или запас вроде len(itemS) >= countTarget * 0.95.
+# countTarget — это response['total_count'] из stage 0, а len(itemS) — число уникальных записей после дедупликации. Совпадут они редко: VK может отдавать total_count приблизительно, плюс дедупликация по columnsWithId может схлопывать записи. В результате stage 1 (сегментирование по годам) будет запускаться даже когда всё уже собрано. Не баг, но лишняя работа; стоит использовать >= или запас вроде len(itemS) >= countTarget * 0.95.
 
 # В dfsProcessor повторно вычисляется slash и вызывается coLabAdaptor.folderCoLab_folderIn_comparison(folder), хотя и то, и другое уже сделано в newsFeedSearch (пересчёт идемпотентен, но избыточен).
 
