@@ -49,9 +49,6 @@ f'Пакет {module} НЕ прединсталлирован, но он тре�
 def dfColumnsProcessor(df_in, fields, response):
     df = df_in.copy()
     df['date'] = pandas.to_datetime(df['date'], unit='s', utc=True).dt.strftime('%Y.%m.%d')
-    # df['date'] = df['date'].apply(lambda content: datetime.fromtimestamp(content, tz=timezone.utc).strftime('%Y.%m.%d'))
-        # сменить формат представления дат, класс данных столбцов с id, создать столбец с кликабельными ссылками на контент;
-            # здесь, а не в конце, поскольку нужна совместимость с itemS из Temporal и от пользователя
 
     if 'inner_type' in df.columns: # скажем, у комментариев к постам нет своего URL и в их датафрейме нет inner_type
         df['URL'] = df['from_id'].astype(str)
@@ -69,7 +66,7 @@ def dfColumnsProcessor(df_in, fields, response):
         for fieldS_column in ['groups', 'profiles']:
             if fieldS_column in response.keys():
                 if response[fieldS_column]: # например, когда в основном df нет групповых или, наоборот, персональных аккаунтов,
-                        # тогда fieldS_column есть, но с пустым содержимым
+                    # ^ тогда fieldS_column есть, но с пустым содержимым
 
                     # print('fieldS_column:', fieldS_column) # для отладки
 
