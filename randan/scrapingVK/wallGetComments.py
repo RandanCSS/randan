@@ -178,12 +178,7 @@ def wallGetCommentsCore(api_keyS,
                 # ^ для визуализации процесса
 
             iteration += 1
-            if len(df_additional) > 0:
-                    # print('Применяю dfColumnsProcessor                    ') # для отладки
-                    df_additional = scrapingVK_tools.dfColumnsProcessor(df_additional, fields, response)
-                    # print('df_additional') # для отладки
-                    # display(df_additional) # для отладки
-
+            if len(df_additional) > 0: df_additional = scrapingVK_tools.dfColumnsProcessor(df_additional, fields, response, message='У комментариев к постам нет своего публичного URL')
             break # нет смысла в новых итерациях цикла while goC
 
         else:
