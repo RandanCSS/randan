@@ -931,7 +931,7 @@ f'''  Дополнительных постов по Вашему запросу
 
 # 2.1.2 Экспорт выгрузки метода newsFeed.search и финальное завершение скрипта
         df2file.df2fileShell(complicatedNamePart,
-                             df_in=itemS,
+                             df=itemS,
                              fileFormatChoice=fileFormatChoice,
                              folder=folder,
                              method=method.split('.')[0] + method.split('.')[1][:1].upper() + method.split('.')[1][1:] if '.' in method else method, # чтобы избавиться от лишней точки в имени файла
