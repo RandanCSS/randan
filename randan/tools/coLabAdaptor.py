@@ -41,7 +41,7 @@ f'Пакет {module} НЕ прединсталлирован, но он тре�
         attempt += 1
     
 @colorizer.gray_prints
-def coLabAdaptor():
+def coLabAdaptor(silentMode=False):
     MAX_ATTEMPTS = 3
     folderCoLab = None
     for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -49,18 +49,18 @@ def coLabAdaptor():
             from google.colab import drive
             drive.mount('/content/drive')
             folderCoLab = '/content/drive/MyDrive/Colab Notebooks'
-            print('Похоже, я исполняюсь в CoLab, поэтому сейчас появится окно с просьбой открыть доступ для сохранения результатов работы на Ваш Google Drive\n')
+            if not silentMode: print('Похоже, я исполняюсь в CoLab, поэтому сейчас появится окно с просьбой открыть доступ для сохранения результатов работы на Ваш Google Drive\n')
             break
 
         except ModuleNotFoundError:
-            if attempt == MAX_ATTEMPTS: print('Похоже, я исполняюсь не в CoLab\n')
+            if not silentMode and attempt == MAX_ATTEMPTS: print('Похоже, я исполняюсь не в CoLab\n')
 
     return folderCoLab
 
 @colorizer.gray_prints
-def folderCoLab_folderIn_comparison(folder=None): # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
+def folderCoLab_folderIn_comparison(folder=None, silentMode=False): # если директория не подана явно, функция проверяет, не в CoLab ли происходит дело
     if not folder:
-        folderCoLab = coLabAdaptor() # либо '/content/drive/MyDrive/Colab Notebooks' , либо None
+        folderCoLab = coLabAdaptor(silentMode=silentMode) # либо '/content/drive/MyDrive/Colab Notebooks' , либо None
         if folderCoLab: folder = folderCoLab
         else: folder = os.getcwd()
 
