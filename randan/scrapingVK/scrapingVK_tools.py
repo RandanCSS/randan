@@ -53,7 +53,7 @@ def dfColumnsProcessor(df_in, fields, response):
 
     if 'inner_type' in df.columns: # скажем, у комментариев к постам нет своего URL и в их датафрейме нет inner_type
         columnsWithId = scrapingTools.get_columnsWithId(df)
-        if 'from_id' in columnsWithId and 'post_id' in columnsWithId and 'owner_id' in columnsWithId:
+        if 'from_id' in columnsWithId and 'id' in columnsWithId and 'owner_id' in columnsWithId:
             df['URL'] = df['from_id'].astype(str)
 
             mask = df['URL'].str.contains('-', na=False)
