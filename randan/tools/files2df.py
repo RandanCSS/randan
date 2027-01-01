@@ -83,6 +83,9 @@ def files2df(*arg):
     # print('fileName', fileName) # для отладки
     # print('folder', folder) # для отладки
 
+    columnsWithId_df = scrapingTools.get_columnsWithId(df) # для выдач, содержащих столбец id, проверка дублирующихся строк по таким столбцам
+    # print('Столбцы, по которым проверяю дублирующиеся записи:', columnsWithId_df) # для отладки
+
     if not error:
         if slash in fileName: # если директория содерджится в fileName; если так, то полный путь приоритетен перед folder
             folder = slash.join(fileName.split(slash)[:-1]) + slash # из полного пути убрать имя файла
@@ -125,10 +128,15 @@ f'''--- Файл \033[1m{fileName}\033[0m учтён методом .merge('oute
                     # error = None
                     try:
                         for fileName in fileNamesForImport:
-                            if 'xlsx' in fileName: df = df.merge(pandas.read_excel(f'{folder}{fileName}', index_col=0), on='id', how='outer')
-                            if 'csv' in fileName: df = df.merge(pandas.read_csv(f'{folder}{fileName}'), on='id', how='outer')
-                            if 'json' in fileName: df = df.merge(pandas.read_json(f'{folder}{fileName}'), on='id', how='outer')
-                            # if 'json' in fileName: df = pandas.concat([df, pandas.read_json(f'{folder}{fileName}')], axis=1)
+                            if 'xlsx' in fileName: dfAdditional = pandas.read_excel(f'{folder}{fileName}', index_col=0)
+                            if 'csv' in fileName: dfAdditional = pandas.read_excel(f'{folder}{fileName}', index_col=0)
+                            if 'json' in fileName: dfAdditional = pandas.read_excel(f'{folder}{fileName}', index_col=0)
+
+                            columnsWithId_dfAdditional = scrapingTools.get_columnsWithId(dfAdditional) # для выдач, содержащих столбец id, проверка дублирующихся строк по таким столбцам
+                            # print('Столбцы, по которым проверяю дублирующиеся записи:', columnsWithId_dfAdditional) # для отладки
+
+                            columnsWithId_common = list(set(columnsWithId_df) & set(columnsWithId_dfAdditional))
+                            df = df.merge(dfAdditional, on=columnsWithId_common, how='outer')
 
                     except Exception as excptn:
                         error = f"{type(excptn).__name__}: {str(excptn).split('Stacktrace:')[0].strip()}"
