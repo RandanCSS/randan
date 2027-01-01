@@ -184,7 +184,7 @@ def wallGetCommentsCore(api_keyS,
                     print('Применяю dfColumnsProcessor                    ') # для отладки
                     df_additional = scrapingVK_tools.dfColumnsProcessor(df_additional, fields, response)
                     print('df_additional') # для отладки
-                    display('df_additional') # для отладки
+                    display(df_additional) # для отладки
 
             break # нет смысла в новых итерациях цикла while goC
 
