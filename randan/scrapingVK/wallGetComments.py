@@ -181,8 +181,10 @@ def wallGetCommentsCore(api_keyS,
             if len(df_additional) > 0:
                 columnsWithId = scrapingTools.get_columnsWithId(df_additional)
                 if 'from_id' in columnsWithId and 'post_id' in columnsWithId and 'owner_id' in columnsWithId:
-                    print('Применяю dfColumnsProcessor') # для отладки
+                    print('Применяю dfColumnsProcessor                    ') # для отладки
                     df_additional = scrapingVK_tools.dfColumnsProcessor(df_additional, fields, response)
+                    print('df_additional') # для отладки
+                    display('df_additional') # для отладки
 
             break # нет смысла в новых итерациях цикла while goC
 
