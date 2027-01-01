@@ -468,18 +468,18 @@ f'''    Скрипт нацелен на выгрузку комментарие
 # 2.1.0 Первое обращение к API
         while True:
             itemS_additional, goS, iteration, keyOrder, pause, response = wallGetCommentsCore(api_keyS,
-                                                                                              comment_id,
-                                                                                              count,
-                                                                                              fields,
-                                                                                              iteration,
-                                                                                              keyOrder,
-                                                                                              offset,
-                                                                                              owner_id,
-                                                                                              params_extra,
-                                                                                              pause,
-                                                                                              post_id,
-                                                                                              silentMode,
-                                                                                              version_api)
+                                                                                              comment_id=comment_id,
+                                                                                              count=count,
+                                                                                              fields=fields,
+                                                                                              iteration=iteration,
+                                                                                              keyOrder=keyOrder,
+                                                                                              offset=offset,
+                                                                                              owner_id=owner_id,
+                                                                                              params_extra=params_extra,
+                                                                                              pause=pause,
+                                                                                              post_id=post_id,
+                                                                                              silentMode=silentMode,
+                                                                                              version_api=version_api)
 
             # После самого первого исполнения wallGetCore iteration == 2
             # print('goS:', goS) # для отладки
