@@ -121,6 +121,7 @@ def dfsProcessor(complicatedNamePart,
 
 # .. метода getComments из API ВК, помогающая работе с ключами
 def wallGetCommentsCore(api_keyS,
+                        comment_id,
                         count,
                         fields,
                         iteration,
@@ -142,6 +143,7 @@ def wallGetCommentsCore(api_keyS,
     goS = True
 
     params_basic = {'access_token': api_keyS[keyOrder], # обязательный параметр
+                    'comment_id': comment_id, # опциональный параметр, если требуется тред комментария
                     'count': count, # опциональный параметр
                     'extended': 1, # опциональный параметр, принудительно подаётся как 1 , потому что от этого никакой дополнительной не происходит
                     'fields': fields, # опциональный параметр
@@ -189,6 +191,7 @@ def wallGetCommentsCore(api_keyS,
 
 # 2. Основная функция
 def wallGetComments(access_token=None,
+                    comment_id=None,
                     count=None,
                     fields=None,
                     folder=None,
@@ -207,6 +210,7 @@ def wallGetComments(access_token=None,
     Аргументы этой функции аналогичны аргументам метода https://dev.vk.com/ru/method/wall.getComments , за исключением аргументов folder , params , returnDfs и silentMode
     Причём они могут быть поданы и в качестве самостоятельных аргументов функции, и в качестве словаря params , который обычно подаётся в метод get пакета requests
     access_token : str
+      comment_id : str -- опциональный аргумент, если требуется тред комментария
            count : int
           fields : list
           folder : str -- директория, в которой пользователь желает расположить выгружаемые данные и настройки выгрузки; по умолчанию, они расположатся в той же директории, в которой исполняется этот скрипт
@@ -464,6 +468,7 @@ f'''    Скрипт нацелен на выгрузку комментарие
 # 2.1.0 Первое обращение к API
         while True:
             itemS_additional, goS, iteration, keyOrder, pause, response = wallGetCommentsCore(api_keyS,
+                                                                                              comment_id,
                                                                                               count,
                                                                                               fields,
                                                                                               iteration,
