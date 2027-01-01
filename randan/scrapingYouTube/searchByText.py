@@ -290,18 +290,12 @@ def dfsProcessor(channelIdForSearch,
     slash = '\\' if os.name == 'nt' else '/' # выбор слэша в зависимости от ОС
     if len(df_additional) > 0 or len(df_in) > 0: # оба df пусты -- в случае применения функции dfsProcessor при завершении исполнения скрипта пользователем
         df = pandas.concat([df_in, df_additional]) # порядок аргументов гарантирует, что в дальнейшем при keep='last' выживают именно новые записи
-        columnsForCheck = []
-        for column in df.columns: # выдача многих методов содержит столбец id, он оптимален для проверки дублирующихся строк
-            if 'id' == column: columnsForCheck.append(column)
 
-        if not columnsForCheck: # для выдач, НЕ содержащих столбец id, проверка дублирующихся строк возможна по столбцам, содержащим в имени id
-            for column in df.columns:
-                if 'id.' in column: columnsForCheck.append(column)
+        columnsWithId = scrapingTools.get_columnsWithId(df) # для выдач, содержащих столбец id, проверка дублирующихся строк по таким столбцам
+        # print('Столбцы, по которым проверяю дублирующиеся записи:', columnsWithId) # для отладки
 
-        # print('Столбцы, по которым проверяю дублирующиеся записи:', columnsForCheck) # для отладки
-
-        if columnsForCheck: # при дублировании объектов из itemS из Temporal и от пользователя и новых объектов, оставить новые
-            df = df.drop_duplicates(columnsForCheck, keep='last').reset_index(drop=True)
+        if columnsWithId: # при дублировании объектов из itemS из Temporal и от пользователя и новых объектов, оставить новые
+            df = df.drop_duplicates(columnsWithId, keep='last').reset_index(drop=True)
 
 # Сохранение следа исполнения скрипта, натолкнувшегося на ошибку, непосредственно в директорию Temporal в текущей директории
     if not goS:
