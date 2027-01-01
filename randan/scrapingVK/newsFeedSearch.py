@@ -80,7 +80,7 @@ def dfsProcessor(complicatedNamePart,
 
 # Сохранение следа исполнения скрипта, прерванного пользователем или натолкнувшегося на ошибку
     if not goS:
-        folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder)
+        folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder, silentMode)
         slash = '\\' if os.name == 'nt' else '/' # выбор слэша в зависимости от ОС
         temporal_exportPath = folder + f"{momentCurrent.strftime('%Y%m%d')}{complicatedNamePart}_Temporal" # folderCoLab_folderIn_comparison гарантирует завершающий слэш
         if not silentMode: print(f"Поскольку исполнение скрипта натолкнулось на ошибку или принудительно прервано, сохраняю выгруженный контент и текущий этап поиска в директорию '{temporal_exportPath}'")
@@ -240,7 +240,7 @@ def newsFeedSearch(access_token=None,
     countTarget = 999999 # на случай, если сигнал прерывания поступит до newsfeedSearchCore
     fileFormatChoice = 'xlsx' # базовый формат сохраняемых файлов; формат json добавляется опционально через наличие columnsToJSON
     folder_file = None
-    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder)
+    folder = coLabAdaptor.folderCoLab_folderIn_comparison(folder, silentMode)
     subfolder_in_folder = None
     folderWithTemporal = None
     goS = True
@@ -1035,7 +1035,7 @@ for cellContent in Исходный_датафрейм[column].dropna():
 # B6. Проверка len(itemS) == countTarget ненадёжна
 # countTarget — это response['total_count'] из stage 0, а len(itemS) — число уникальных записей после дедупликации. Совпадут они редко: VK может отдавать total_count приблизительно, плюс дедупликация по columnsWithId может схлопывать записи. В результате stage 1 (сегментирование по годам) будет запускаться даже когда всё уже собрано. Не баг, но лишняя работа; стоит использовать >= или запас вроде len(itemS) >= countTarget * 0.95.
 
-# В dfsProcessor повторно вычисляется slash и вызывается coLabAdaptor.folderCoLab_folderIn_comparison(folder), хотя и то, и другое уже сделано в newsFeedSearch (пересчёт идемпотентен, но избыточен).
+# В dfsProcessor повторно вычисляется slash и вызывается coLabAdaptor.folderCoLab_folderIn_comparison(folder, silentMode), хотя и то, и другое уже сделано в newsFeedSearch (пересчёт идемпотентен, но избыточен).
 
 # subfolder_in_folder = None и yearTemporal = None в начале — инициализация «на всякий случай», реально всегда переприсваиваются (кроме сценария, где нужен None — но там он и так None).
 
