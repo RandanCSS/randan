@@ -47,7 +47,7 @@ f'Пакет {module} НЕ прединсталлирован, но он тре�
 
 # 1. Функции..
 # .. обработки столбцов выдачи
-def dfColumnsProcessor(df_in, fields, response):
+def dfColumnsProcessor(df_in, fields, response, message=None):
     df = df_in.copy()
     df['date'] = pandas.to_datetime(df['date'], unit='s', utc=True).dt.strftime('%Y.%m.%d')
 
@@ -62,6 +62,8 @@ def dfColumnsProcessor(df_in, fields, response):
 
             df['URL'] =\
                 'https://vk.com' + '/' + df['URL'] + '?w=' + df['inner_type'].str.split('_').str[0] + df['owner_id'].astype(str) + '_' + df['id'].astype(str)
+
+    elif message: df['URL'] = message
 
     if fields is not None:
         for fieldS_column in ['groups', 'profiles']:
