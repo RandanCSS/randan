@@ -130,8 +130,8 @@ f'''--- Файл \033[1m{fileName}\033[0m учтён методом .merge('oute
                     try:
                         for fileName in fileNamesForImport:
                             if 'xlsx' in fileName: dfAdditional = pandas.read_excel(f'{folder}{fileName}', index_col=0)
-                            if 'csv' in fileName: dfAdditional = pandas.read_excel(f'{folder}{fileName}', index_col=0)
-                            if 'json' in fileName: dfAdditional = pandas.read_excel(f'{folder}{fileName}', index_col=0)
+                            if 'csv' in fileName: dfAdditional = pandas.read_csv(f'{folder}{fileName}')
+                            if 'json' in fileName: dfAdditional = pandas.read_json(f'{folder}{fileName}')
 
                             columnsWithId_dfAdditional = scrapingTools.get_columnsWithId(dfAdditional) # для выдач, содержащих столбец id, проверка дублирующихся строк по таким столбцам
                             # print('Столбцы, по которым проверяю дублирующиеся записи:', columnsWithId_dfAdditional) # для отладки
