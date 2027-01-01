@@ -52,6 +52,6 @@ def _colorize(code):
         return wrapper
     return decorator
 
-gray_prints  = _colorize("\033[90m")
-green_prints = _colorize("\033[32m")
-red_prints   = _colorize("\033[31m")
+gray_prints  = _colorize('\033[38;5;245m')
+green_prints = _colorize('\033[32m')
+red_prints   = _colorize('\033[31m')
