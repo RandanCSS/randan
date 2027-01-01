@@ -84,6 +84,13 @@ def call_for_user_items(message_adjustable):
         # display('itemS:', itemS)
     return folder, folder_file, itemS
 
+def get_columnsWithId(df)
+    columnsWithId = []
+    for column in df.columns:
+        if column == 'id' or column.endswith('_id') or column.endswith('.id') or column.startswith('id_') or column.startswith('id.'): columnsWithId.append(column)
+
+    return columnsWithId
+
 def containerExport(folder_file, container):
     with open(folder_file, 'w', encoding='utf-8') as file: file.write(container)
 
