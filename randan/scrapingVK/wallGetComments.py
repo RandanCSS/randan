@@ -88,6 +88,8 @@ def dfsProcessor(complicatedNamePart,
 
     # Сохранение следа исполнения скрипта, натолкнувшегося на ошибку, непосредственно в директорию Temporal в текущей директории
 
+        scrapingTools.containerExport(temporal_exportPath + slash + 'comment_id.txt', comment_id if comment_id else '')
+
         if not fields: fields = []
         with open(temporal_exportPath + slash + 'fields.json', 'w', encoding='utf-8') as file:
             json.dump(fields, file, ensure_ascii=False, indent=4)
@@ -263,6 +265,7 @@ def wallGetComments(access_token=None,
 f"В директории '{subfolder_in_folder}' есть директория, похожая на искомую Temporal , но в ней не 7-8 файлов (включая method.txt) => если это она, то либо повреждена, либо создалась при безрезультатном запуске; тогда Вам следует удалить её вручную") # допустимо 6 или 7 файлов
 
         else:
+            comment_idTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'comment_id.txt', str)
             with open(f'{subfolder_in_folder}{slash}fields.json', 'r', encoding='utf-8') as file: fieldsTemporal = json.load(file)
             offsetTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'offset.txt', int)
             owner_idTemporal = scrapingTools.containerImport(subfolder_in_folder + slash + 'owner_id.txt', str)
@@ -276,6 +279,7 @@ f"В директории '{subfolder_in_folder}' есть директория,
                     print(f"Нашёл директорию '{subfolder_in_folder}'. В этой директории следующие промежуточные результаты одного из прошлых запусков скрипта:"
                           , '\n- скрипт остановился на offset', offsetTemporal)
 
+                    print(f"- пользователь определил ID комментария: '{comment_id}'" if comment_idTemporal else '- пользователь НЕ определил ID комментария')
                     print(f"- пользователь определил поля: '{fieldsTemporal}'" if fieldsTemporal else '- пользователь НЕ определил поля')
                     print(f"- пользователь определил ID страницы: '{owner_id}'" if owner_idTemporal else '- пользователь НЕ определил ID страницы')
                     print(f"- пользователь определил ID поста: '{post_id}'" if post_idTemporal else '- пользователь НЕ определил ID поста')
@@ -311,6 +315,7 @@ f"Директорию '{subfolder_in_folder}' пропустил, продол�
                 elif silentMode or not decision: # при silentMode Temporal-значения результаты принудительно берутся из свежей Temporal-директории и обретают статус постоянных и будут использоваться при исполнении скрипта
                     # ^ они обретают статус постоянных и при пустом decision
 
+                    comment_id = comment_idTemporal
                     fields = fieldsTemporal
                     offset = offsetTemporal
                     owner_id = owner_idTemporal
@@ -326,17 +331,20 @@ f"Директорию '{subfolder_in_folder}' пропустил, продол�
         folder, folder_file, itemS = scrapingTools.call_for_user_items(f'в котором есть ранее выгруженные из ВК методом {method} данные')
             # ^ теперь определены объекты: folder и folder_file (оба None или пользовательские), itemS (пустой или с прошлого запуска, или пользовательский)
 
-    if not params and not access_token and not count and not fields and offset is None and not owner_id and not post_id and not returnDfs:
+    if not params and not access_token and not comment_id and not count and not fields and offset is None and not owner_id and not post_id and not returnDfs:
         # print('Пользователь не подал аргументы') # для отладки
         experiencedMode = False
 
     else:
         # print('Пользователь подал аргументы') # для отладки
-        KEYS_BASIC = {'access_token', 'count', 'extended', 'fields', 'need_likes', 'offset', 'owner_id', 'post_id', 'v'}
+        KEYS_BASIC = {'access_token', 'comment_id', 'count', 'extended', 'fields', 'need_likes', 'offset', 'owner_id', 'post_id', 'v'}
         experiencedMode = True
         if params:
             access_token = scrapingTools.argument_key_comparison(access_token, 'access_token', params)
             # print('access_token:', access_token) # для отладки
+
+            comment_id = scrapingTools.argument_key_comparison(comment_id, 'comment_id', params)
+            # print('comment_id:', comment_id) # для отладки
 
             count = scrapingTools.argument_key_comparison(count, 'count', params)
             # print('count:', count) # для отладки
@@ -366,6 +374,10 @@ f"Директорию '{subfolder_in_folder}' пропустил, продол�
     if api_keyS and access_token: # если и сохранённые ранее ключи нашлись, и пользователем подан ещё один,..
         api_keyS.append(access_token) # .. они соединяются
         api_keyS = list(dict.fromkeys(api_keyS))
+
+    if comment_id:
+        if type(comment_id) != str: comment_id = str(comment_id)
+    # print('comment_id:', comment_id) # для отладки
 
     if count:
         if not isinstance(count, int): count = int(count)
@@ -451,6 +463,7 @@ f'''    Скрипт нацелен на выгрузку комментарие
 
     # Сложная часть имени будущих директорий и файлов
     complicatedNamePart = '_VK'
+    if comment_id: complicatedNamePart += '_' + comment_id if len(comment_id) < 50 else '_' + comment_id[:50]
     complicatedNamePart += '_' + owner_id if len(owner_id) < 50 else '_' + owner_id[:50]
     complicatedNamePart += '_' + post_id if len(post_id) < 50 else '_' + post_id[:50]
     # print('complicatedNamePart', complicatedNamePart)
